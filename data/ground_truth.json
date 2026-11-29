@@ -1,0 +1,73 @@
+{
+  "epi_year": 2026,
+  "synthetic": true,
+  "planted": [
+    {
+      "id": "P1",
+      "type": "missing_report",
+      "org_unit_id": "NnsD6CDsZKx",
+      "epi_week": 40
+    },
+    {
+      "id": "P2",
+      "type": "late_report",
+      "org_unit_id": "CyZwgWizfmy",
+      "epi_week": 40,
+      "days_late": 3
+    },
+    {
+      "id": "P3",
+      "type": "negative_count",
+      "org_unit_id": "CyZwgWizfmy",
+      "epi_week": 33,
+      "disease": "trypanosomiasis",
+      "value": -2
+    },
+    {
+      "id": "P4",
+      "type": "duplicate",
+      "org_unit_id": "gSxv8y8vQ4H",
+      "epi_week": 32,
+      "disease": "trypanosomiasis"
+    },
+    {
+      "id": "P5",
+      "type": "deaths_gt_cases",
+      "org_unit_id": "URmGWanfgpn",
+      "epi_week": 34,
+      "disease": "trypanosomiasis",
+      "cases": 1,
+      "deaths": 3
+    },
+    {
+      "id": "P6",
+      "type": "outlier",
+      "org_unit_id": "gSxv8y8vQ4H",
+      "epi_week": 35,
+      "disease": "trypanosomiasis",
+      "value": 20
+    },
+    {
+      "id": "P7",
+      "type": "signal",
+      "signal_id": "cholera-Kasese-2026W40",
+      "level": "alert"
+    },
+    {
+      "id": "P8",
+      "type": "signal",
+      "signal_id": "trypanosomiasis-Koboko-2026W40",
+      "level": "epidemic",
+      "boundary": true
+    }
+  ],
+  "expected_signals": {
+    "2026W35": [
+      "trypanosomiasis-Koboko-2026W35"
+    ],
+    "2026W40": [
+      "cholera-Kasese-2026W40",
+      "trypanosomiasis-Koboko-2026W40"
+    ]
+  }
+}

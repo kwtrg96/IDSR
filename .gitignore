@@ -5,3 +5,6 @@ __pycache__/
 outputs/
 final/
 .DS_Store
+.venv/
+.venv/
+.venv/
