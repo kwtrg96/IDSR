@@ -556,9 +556,11 @@ Rate check: 3 / 853,831 × 100,000 = 0.35; 8 / 271,781 × 100,000 = 2.94.
 
 1. All four keys are present, and there are no other keys.
 2. Every number in the text appears in BulletinFacts or the Signals (cases, deaths, percentages, rates, baselines, thresholds, week number, year, 80, the day numbers of the dates). Any other number is a problem.
-3. A signal whose level is `alert` must not be called an "outbreak", "epidemic" or "confirmed".
+3. A disease with no epidemic-level signal must not be called an "outbreak", "epidemic" or "confirmed". Each of these words is attributed to the nearest disease name in its clause. "Suspected outbreak" (the measles note) is allowed.
 4. Every district in `dq_caveats` must be named in `data_quality`.
-5. No disease, district or facility name that is not in BulletinFacts or `org_units`.
+5. No other IDSR disease (e.g. malaria, meningitis) and no "<Name> District" that is not in BulletinFacts.
+
+**Function:** `guard(narrative, facts, signals) -> GuardResult`; `draft_checked(facts, signals, mode, call, reviewer_comment)` runs draft + guard with one retry and the stub fallback.
 
 If the guard fails, the draft goes back to the drafter once with the problems listed. If it fails again, the stub text is used and the reviewer sees the guard problems in the sign-off app.
 
