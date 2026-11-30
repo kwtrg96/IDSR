@@ -136,5 +136,5 @@ def draft_checked(facts: dict, signals: list[dict], mode: str = "stub",
 
     narrative = draft(facts, signals, mode="stub")
     return {"narrative": narrative, "guard": guard(narrative, facts, signals),
-            "mode_used": "stub (LLM draft failed the guard twice)", "attempts": 2,
+            "mode_used": "stub (LLM draft unavailable or failed twice)", "attempts": 2,
             "llm_problems": llm_problems}
