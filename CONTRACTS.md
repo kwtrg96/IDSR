@@ -245,6 +245,8 @@ A row with a blank `cases` value gives `check = not_nullable`, `failure_case = <
 
 **Edge:** `dq_checks` → `signals` (DQ caveats) and `facts`
 
+**Function:** `dq_checks(counts, status, org_units, thresholds, epi_year, epi_week) -> (DQReport, deduplicated_counts)`
+
 **Input:** clean `weekly_counts`, clean `reporting_status`, `org_units`, the report week, and the targets in `config/thresholds.json`.
 
 **Fields (dataclass `DQReport`):**
@@ -330,7 +332,7 @@ Week 40's window (weeks 36–40) has no row-level flags. An example flag from th
 | P3 | Negative count | Kuluba HC III, week 33, trypanosomiasis: cases = −2 | validate → rejected_rows |
 | P4 | Duplicate row | Gborokolongo HC III (gSxv8y8vQ4H), week 32, trypanosomiasis row appears twice | DQ `duplicate` |
 | P5 | Deaths > cases | Dranya HC III (URmGWanfgpn), week 34, trypanosomiasis: 1 case, 3 deaths | DQ `deaths_gt_cases` |
-| P6 | 10× outlier | Gborokolongo HC III, week 35, trypanosomiasis: 20 cases where its usual count is 2 (Koboko total 22) | DQ `outlier`; also a signal: epidemic, baseline 4.0 (weeks 31–34), 22 ≥ 8 |
+| P6 | 10× outlier | Gborokolongo HC III, week 35, trypanosomiasis: 20 cases where its usual count is 2 (Koboko total 22) | DQ `outlier`; also a signal: epidemic, baseline 3.75 (weeks 31–34 = 4, 4, 3, 4), 22 ≥ 7.5 |
 | P7 | Real threshold crossing | Nyakimasa HC III (NIY73zF93pM), Kasese, week 40: 3 suspected cholera cases | signals: cholera alert |
 | P8 | Count exactly at threshold | Koboko, week 40, trypanosomiasis: 8 cases, baseline 4.0 (weeks 36–39) | signals: epidemic at exactly 2 × baseline |
 
@@ -413,7 +415,7 @@ Check that P6 cannot leak into week 40. Week 40's baseline uses weeks 36–39 on
 - All rules are applied to **district-week totals** (the sum over that district's facilities, after validation and de-duplication).
 - `absolute`: alert when cases ≥ `alert`. `epidemic: null` means the epidemic level is never emitted.
 - `baseline_ratio`: baseline = mean of the district totals for the previous `baseline_weeks` weeks. Epidemic when cases ≥ `epidemic_ratio` × baseline. Otherwise alert when cases > `alert_ratio` × baseline (strictly greater). Only the highest level is emitted.
-- If any baseline week is missing from the data, or the baseline is 0, no `baseline_ratio` signal is emitted for that district-week and `dq_checks` records why.
+- If any baseline week is missing from the data, or the baseline is 0, no `baseline_ratio` signal is emitted for that district-week.
 - For `measles`, if the sum over the report week and the 3 weeks before it is > 5, the `outbreak_check` status note replaces the default note.
 
 **Project choices** (not guideline values): the 4-week trypanosomiasis baseline (the guideline means the same period in earlier years, and the synthetic data covers one season), the trypanosomiasis alert rule (the guideline gives no number), treating "a month" as 4 epi weeks for measles, and treating a count equal to a threshold as meeting it (≥).
@@ -425,6 +427,8 @@ Check that P6 cannot leak into week 40. Week 40's baseline uses weeks 36–39 on
 ## 8. Signal (output of signals)
 
 **Edge:** `signals` → `facts`
+
+**Function:** `signals(counts, dq_report, thresholds, districts, epi_year, epi_week) -> list[Signal]` (counts = the de-duplicated counts from `dq_checks`)
 
 **Grain:** one Signal per district per disease per epi week where a rule fires. No Signal is created when nothing fires.
 
