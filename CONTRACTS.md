@@ -476,6 +476,8 @@ Check that P6 cannot leak into week 40. Week 40's baseline uses weeks 36–39 on
 
 **Edge:** `facts` → `drafter` and `guard`
 
+**Function:** `build_facts(counts, dq_report, signals, rejected_rows, raw_tables, population, epi_year, epi_week) -> BulletinFacts` (counts = de-duplicated counts from `dq_checks`; raw_tables = the two input CSVs as read, used to find each rejected row's week)
+
 **Meaning:** every number the bulletin may use. The drafter writes only from this object, and the guard checks the draft against it. The layout follows the sample weekly bulletin in Annex 8J (p. 360).
 
 **Fields (dataclass `BulletinFacts`):**
@@ -488,8 +490,8 @@ Check that P6 cannot leak into week 40. Week 40's baseline uses weeks 36–39 on
 | `reporting` | dict | timeliness and completeness per district and `all`, from DQReport |
 | `targets` | dict | `completeness_pct` and `timeliness_pct` (80) |
 | `dq_caveats` | list of str | districts with completeness below target |
-| `rejected_row_count` | int | number of rows in `rejected_rows` |
-| `rates_per_100k` | list of dict | cases per 100,000 for each district-disease with cases > 0 |
+| `rejected_row_count` | int | number of rejected input rows from the report week and its 4-week baseline window |
+| `rates_per_100k` | list of dict | cases per 100,000 for each district-disease with cases > 0; `per_100k` is null if the district has no population |
 | `signals` | list of str | `signal_id` values in this bulletin |
 
 Each `disease_table` entry: `disease`, `cases`, `deaths`, `cfr_pct`, `districts_in_alert`, `districts_in_epidemic`.
