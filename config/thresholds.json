@@ -1,0 +1,51 @@
+{
+  "source": "Uganda MoH IDSR Technical Guidelines, 3rd ed. (2021)",
+  "completeness_target_pct": {
+    "value": 80,
+    "source": "Annex 8B (district level), p. 329"
+  },
+  "timeliness_target_pct": {
+    "value": 80,
+    "source": "Annex 8B (district level), p. 329"
+  },
+  "report_due": {
+    "weekday": "Monday",
+    "after_epi_week": true,
+    "source": "Annex 2H, p. 125"
+  },
+  "diseases": {
+    "cholera": {
+      "rule": "absolute",
+      "alert": 1,
+      "epidemic": null,
+      "status_note": "pending laboratory confirmation",
+      "source": "S11, pp. 411-412"
+    },
+    "ebola_marburg": {
+      "rule": "absolute",
+      "alert": 1,
+      "epidemic": null,
+      "status_note": "pending laboratory confirmation; report case-based information immediately",
+      "source": "S11, pp. 438-439"
+    },
+    "measles": {
+      "rule": "absolute",
+      "alert": 1,
+      "epidemic": null,
+      "status_note": "pending laboratory confirmation",
+      "outbreak_check": {
+        "window_weeks": 4,
+        "more_than": 5,
+        "status_note": "suspected outbreak (>5 cases in district in a month): collect blood from 5 cases"
+      },
+      "source": "S11, pp. 480-483"
+    },
+    "trypanosomiasis": {
+      "rule": "baseline_ratio",
+      "baseline_weeks": 4,
+      "alert_ratio": 1.0,
+      "epidemic_ratio": 2.0,
+      "source": "S11, pp. 538-539"
+    }
+  }
+}
