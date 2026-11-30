@@ -541,6 +541,8 @@ Rate check: 3 / 853,831 × 100,000 = 0.35; 8 / 271,781 × 100,000 = 2.94.
 
 **Edge:** `drafter` → `guard`, then `guard` → human sign-off
 
+**Function:** `draft(facts, signals, mode="stub" or "llm", call=None, feedback=None) -> dict` (facts = BulletinFacts as a dict; signals = the Signals as dicts, because each signal sentence needs its own district count; `stub` fills a template with no LLM; `llm` sends the prompt in `prompts/drafter_system.md` to the model)
+
 **Drafter output:** a JSON object with exactly these keys (`NARRATIVE_KEYS`), each a short paragraph of plain text:
 
 | Key | Content |
@@ -553,7 +555,7 @@ Rate check: 3 / 853,831 × 100,000 = 0.35; 8 / 271,781 × 100,000 = 2.94.
 **Guard rules (GuardResult = `passed: bool`, `problems: list[str]`):**
 
 1. All four keys are present, and there are no other keys.
-2. Every number in the text appears in BulletinFacts (cases, deaths, percentages, rates, week number, year, 80, the dates). Any other number is a problem.
+2. Every number in the text appears in BulletinFacts or the Signals (cases, deaths, percentages, rates, baselines, thresholds, week number, year, 80, the day numbers of the dates). Any other number is a problem.
 3. A signal whose level is `alert` must not be called an "outbreak", "epidemic" or "confirmed".
 4. Every district in `dq_caveats` must be named in `data_quality`.
 5. No disease, district or facility name that is not in BulletinFacts or `org_units`.
