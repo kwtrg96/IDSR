@@ -476,6 +476,8 @@ Check that P6 cannot leak into week 40. Week 40's baseline uses weeks 36–39 on
 
 **Edge:** `facts` → `drafter` and `guard`
 
+**Function:** `build_facts(counts, dq_report, signals, rejected_rows, raw_tables, population, epi_year, epi_week) -> BulletinFacts` (counts = de-duplicated counts from `dq_checks`; raw_tables = the two input CSVs as read, used to find each rejected row's week)
+
 **Meaning:** every number the bulletin may use. The drafter writes only from this object, and the guard checks the draft against it. The layout follows the sample weekly bulletin in Annex 8J (p. 360).
 
 **Fields (dataclass `BulletinFacts`):**
@@ -488,8 +490,8 @@ Check that P6 cannot leak into week 40. Week 40's baseline uses weeks 36–39 on
 | `reporting` | dict | timeliness and completeness per district and `all`, from DQReport |
 | `targets` | dict | `completeness_pct` and `timeliness_pct` (80) |
 | `dq_caveats` | list of str | districts with completeness below target |
-| `rejected_row_count` | int | number of rows in `rejected_rows` |
-| `rates_per_100k` | list of dict | cases per 100,000 for each district-disease with cases > 0 |
+| `rejected_row_count` | int | number of rejected input rows from the report week and its 4-week baseline window |
+| `rates_per_100k` | list of dict | cases per 100,000 for each district-disease with cases > 0; `per_100k` is null if the district has no population |
 | `signals` | list of str | `signal_id` values in this bulletin |
 
 Each `disease_table` entry: `disease`, `cases`, `deaths`, `cfr_pct`, `districts_in_alert`, `districts_in_epidemic`.
@@ -539,6 +541,8 @@ Rate check: 3 / 853,831 × 100,000 = 0.35; 8 / 271,781 × 100,000 = 2.94.
 
 **Edge:** `drafter` → `guard`, then `guard` → human sign-off
 
+**Function:** `draft(facts, signals, mode="stub" or "llm", call=None, feedback=None) -> dict` (facts = BulletinFacts as a dict; signals = the Signals as dicts, because each signal sentence needs its own district count; `stub` fills a template with no LLM; `llm` sends the prompt in `prompts/drafter_system.md` to the model)
+
 **Drafter output:** a JSON object with exactly these keys (`NARRATIVE_KEYS`), each a short paragraph of plain text:
 
 | Key | Content |
@@ -551,10 +555,12 @@ Rate check: 3 / 853,831 × 100,000 = 0.35; 8 / 271,781 × 100,000 = 2.94.
 **Guard rules (GuardResult = `passed: bool`, `problems: list[str]`):**
 
 1. All four keys are present, and there are no other keys.
-2. Every number in the text appears in BulletinFacts (cases, deaths, percentages, rates, week number, year, 80, the dates). Any other number is a problem.
-3. A signal whose level is `alert` must not be called an "outbreak", "epidemic" or "confirmed".
+2. Every number in the text appears in BulletinFacts or the Signals (cases, deaths, percentages, rates, baselines, thresholds, week number, year, 80, the day numbers of the dates). Any other number is a problem.
+3. A disease with no epidemic-level signal must not be called an "outbreak", "epidemic" or "confirmed". Each of these words is attributed to the nearest disease name in its clause. "Suspected outbreak" (the measles note) is allowed.
 4. Every district in `dq_caveats` must be named in `data_quality`.
-5. No disease, district or facility name that is not in BulletinFacts or `org_units`.
+5. No other IDSR disease (e.g. malaria, meningitis) and no "<Name> District" that is not in BulletinFacts.
+
+**Function:** `guard(narrative, facts, signals) -> GuardResult`; `draft_checked(facts, signals, mode, call, reviewer_comment)` runs draft + guard with one retry and the stub fallback.
 
 If the guard fails, the draft goes back to the drafter once with the problems listed. If it fails again, the stub text is used and the reviewer sees the guard problems in the sign-off app.
 
@@ -577,9 +583,11 @@ If the guard fails, the draft goes back to the drafter once with the problems li
 
 **Edge:** `app_signoff` → final bulletin
 
+**Function:** `record_signoff(out_dir, reviewer, approved, comment) -> Signoff` (in `src/signoff.py`; the Streamlit page `src/app_signoff.py` calls it)
+
 **Fields (`signoff.json`):** `epi_year` (int), `epi_week` (int), `approved` (bool), `reviewer` (str, not empty), `timestamp` (ISO date-time), `comment` (str; required when `approved` is false), `guard_passed` (bool).
 
-**Rules:** `bulletin_final.md` is written only when `approved` is true. A rejection sends the comment back to the drafter as extra instructions.
+**Rules:** `bulletin_final.md` is written only when `approved` is true, with the status line changed to "APPROVED by <reviewer> on <timestamp>". A rejection deletes any earlier `bulletin_final.md` and sends the comment back to the drafter as extra instructions. Approving a draft that failed the guard requires a comment.
 
 **Example:**
 

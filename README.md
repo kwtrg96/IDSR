@@ -74,6 +74,7 @@ Written to `outputs/<year>W<week>/`, for example `outputs/2026W40/`:
 | `signals.json` | One record per threshold crossing, with rule, threshold, level and source page |
 | `bulletin_facts.json` | Every number the bulletin may use |
 | `bulletin_draft.md` | Draft bulletin (table plus narrative) |
+| `narrative.json` | The four narrative paragraphs (overview, signals, data_quality, actions) |
 | `guard_result.json` | Whether the draft passed the guard, and why not |
 | `bulletin_final.md` and `signoff.json` | Written only after a person approves |
 
@@ -144,7 +145,7 @@ Pinned packages (`requirements.txt`):
 | pandera | 0.36.0 | data contracts |
 | pytest | 8.4.2 | tests |
 | ollama | 0.6.3 | calling the local Gemma 3 model |
-| streamlit | added in Task 7 | human sign-off app |
+| streamlit | 1.67.0 | human sign-off app |
 
 pandas 3 needs Python 3.11 or newer, so the virtual environment must be built with Python 3.14, not an older Python from Anaconda or the system.
 
@@ -172,7 +173,7 @@ The model can be changed with an environment variable, for example `export IDSR_
 # 1. Make the synthetic data (only needed once)
 python tools/make_synthetic.py
 
-# 2. Run the pipeline for one week
+# 2. Run the pipeline for one week (stub drafter, no LLM needed)
 python run_pipeline.py --year 2026 --week 40
 
 # 3. Review and sign off
@@ -181,11 +182,13 @@ streamlit run src/app_signoff.py
 
 The Streamlit app shows the DQ report, the signals, the draft bulletin and the guard result. Approve to write `bulletin_final.md`, or reject with a comment to send it back for a new draft.
 
-To run without Ollama, use the stub drafter:
+To draft the narrative with Gemma 3 instead of the stub (Ollama must be running, see Setup):
 
 ```bash
-python run_pipeline.py --year 2026 --week 40 --stub
+python run_pipeline.py --year 2026 --week 40 --llm
 ```
+
+If the model's draft fails the guard twice, the pipeline falls back to the stub text and records why in `guard_result.json`.
 
 ## Run with Docker
 
