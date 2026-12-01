@@ -1,5 +1,7 @@
 # IDSR Bulletin Agent
 
+![tests](https://github.com/kwtrg96/IDSR/actions/workflows/tests.yml/badge.svg)
+
 A Python pipeline that turns weekly district surveillance data into a draft **Integrated Disease Surveillance and Response (IDSR) weekly epidemiological bulletin**, then waits for a person to approve it.
 
 You give it two weekly CSV files (case counts and report arrival dates) and choose an epi week. It returns a district IDSR bulletin that a human has signed off.
