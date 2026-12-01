@@ -1,0 +1,39 @@
+# Continuous integration: run every test on every push and pull request.
+# The LLM is never called here: the live Gemma test is deselected by pytest.ini
+# and the pipeline uses the stub drafter.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install the pinned packages
+        run: python -m pip install -r requirements.txt
+
+      - name: Rebuild the synthetic data
+        run: python tools/make_synthetic.py
+
+      - name: Run all tests
+        run: python -m pytest -q
+
+      - name: Smoke run of the pipeline (week 40, stub drafter)
+        run: python run_pipeline.py --year 2026 --week 40
+
+      - name: Keep the week-40 bulletin as a downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bulletin-2026W40
+          path: outputs/2026W40/
