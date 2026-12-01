@@ -145,7 +145,7 @@ Pinned packages (`requirements.txt`):
 | pandera | 0.36.0 | data contracts |
 | pytest | 8.4.2 | tests |
 | ollama | 0.6.3 | calling the local Gemma 3 model |
-| streamlit | added in Task 7 | human sign-off app |
+| streamlit | 1.67.0 | human sign-off app |
 
 pandas 3 needs Python 3.11 or newer, so the virtual environment must be built with Python 3.14, not an older Python from Anaconda or the system.
 

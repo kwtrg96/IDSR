@@ -583,9 +583,11 @@ If the guard fails, the draft goes back to the drafter once with the problems li
 
 **Edge:** `app_signoff` → final bulletin
 
+**Function:** `record_signoff(out_dir, reviewer, approved, comment) -> Signoff` (in `src/signoff.py`; the Streamlit page `src/app_signoff.py` calls it)
+
 **Fields (`signoff.json`):** `epi_year` (int), `epi_week` (int), `approved` (bool), `reviewer` (str, not empty), `timestamp` (ISO date-time), `comment` (str; required when `approved` is false), `guard_passed` (bool).
 
-**Rules:** `bulletin_final.md` is written only when `approved` is true. A rejection sends the comment back to the drafter as extra instructions.
+**Rules:** `bulletin_final.md` is written only when `approved` is true, with the status line changed to "APPROVED by <reviewer> on <timestamp>". A rejection deletes any earlier `bulletin_final.md` and sends the comment back to the drafter as extra instructions. Approving a draft that failed the guard requires a comment.
 
 **Example:**
 
