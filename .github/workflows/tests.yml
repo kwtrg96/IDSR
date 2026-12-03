@@ -37,3 +37,31 @@ jobs:
         with:
           name: bulletin-2026W40
           path: outputs/2026W40/
+
+  docker:
+    # Build the container and check it works. Runs after the tests pass.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Build the image
+        run: docker build -t idsr-bulletin .
+
+      - name: Run the tests inside the container
+        run: docker run --rm idsr-bulletin python -m pytest -q
+
+      - name: Start the sign-off app and check it answers
+        run: |
+          docker run -d --name app -p 8501:8501 idsr-bulletin
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8501/_stcore/health && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1
+
+      - name: Stop the app
+        if: always()
+        run: docker rm -f app || true
