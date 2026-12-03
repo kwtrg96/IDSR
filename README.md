@@ -203,7 +203,9 @@ docker run --rm -p 8501:8501 \
   idsr-bulletin
 ```
 
-Then open http://localhost:8501. The image is built from `python:3.14-slim` and installs the same `requirements.txt`. Ollama runs on your computer, outside the container.
+Then open http://localhost:8501. The image is built from `python:3.14-slim`, installs the same `requirements.txt` and runs as a non-root user. Ollama is optional and runs on your computer, outside the container; without it the app uses the stub drafter. On Linux, add `--add-host=host.docker.internal:host-gateway` so the container can reach Ollama on the host.
+
+GitHub Actions builds this image on every push, runs all the tests inside it and checks that the app starts (the `docker` job in `.github/workflows/tests.yml`). Docker Desktop needs a recent macOS, so on older Macs rely on the CI build.
 
 ## Tests
 
