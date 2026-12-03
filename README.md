@@ -32,22 +32,24 @@ Every step except the drafter is deterministic and tested. If Ollama is not runn
 flowchart LR
     A[weekly_counts.csv] --> V[validate]
     B[reporting_status.csv] --> V
-    V -- clean tables --> DQ[dq_checks]
-    V -- rejected_rows --> F
-    V -- clean counts --> S[signals]
-    T[config/thresholds.json] --> S
-    T --> DQ
-    DQ -- DQReport --> S
-    DQ -- DQReport --> F[facts]
-    S -- Signals --> F
-    O[org_units.csv] --> F
+    O[org_units.csv] --> V
+    O --> DQ
+    V -- "clean tables (§1, §2)" --> DQ[dq_checks]
+    V -- "rejected_rows (§4)" --> F
+    T[config/thresholds.json] -- targets --> DQ
+    T -- rules --> S
+    DQ -- "DQReport (§5) + de-duplicated counts" --> S[signals]
+    DQ -- "DQReport (§5)" --> F[facts]
+    S -- "Signals (§8)" --> F
     P[district_population.csv] --> F
-    F -- BulletinFacts --> D[drafter + Gemma 3]
-    D -- narrative --> G[guard]
+    F -- "BulletinFacts (§9) + Signals" --> D["drafter (stub or Gemma 3 via Ollama)"]
+    D -- "narrative (§10)" --> G[guard]
     F -- BulletinFacts --> G
-    G -- GuardResult + draft --> H{{human sign-off}}
-    H -- approved --> R[final bulletin]
-    H -- rejected --> D
+    G -. "problems: retry once" .-> D
+    G -- "narrative + GuardResult" --> RN[render]
+    RN -- bulletin_draft.md --> H{{human sign-off}}
+    H -- "approve (§11)" --> R[bulletin_final.md + signoff.json]
+    H -. "reject + comment" .-> D
 ```
 
 Nodes are components. Labels on the arrows are the data that crosses each edge. Every edge has a contract in [`CONTRACTS.md`](CONTRACTS.md). A PDF version is in `docs/wire_diagram.pdf`.
@@ -222,6 +224,8 @@ The tests use the hand-written examples in `CONTRACTS.md` and the planted proble
 - the guard rejects a draft with a number that is not in the facts.
 
 GitHub Actions runs the same tests on every push, on Python 3.14 with the same pinned packages. The LLM is never called in CI: the tests use the stub.
+
+One test is not run by default: `test_live_gemma_drafts_a_passing_bulletin` (marked `live`) needs Ollama with Gemma 3 and is deselected by `pytest.ini`, so CI never calls a model. Run it where Ollama is available with `python -m pytest -m live -s`. No tests are marked as expected failures (xfail).
 
 ## Example (epi week 40, 2026, synthetic)
 
