@@ -1,0 +1,42 @@
+digraph IDSR {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.35; ranksep=0.45;
+  label="IDSR Bulletin Agent: wire diagram (nodes = components, edge labels = data, see CONTRACTS.md)";
+  labelloc=t; fontsize=16;
+  node [fontname="Helvetica", fontsize=11, style="rounded,filled", fillcolor="#ffffff", shape=box];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_in { label="Inputs"; style=dashed; color="#999999";
+    counts [label="weekly_counts.csv\n(§1, synthetic)", shape=note];
+    status [label="reporting_status.csv\n(§2, synthetic)", shape=note];
+    org [label="org_units.csv\n(§3a, Master Facility List)", shape=note];
+    pop [label="district_population.csv\n(§3b, 2024 census)", shape=note];
+    thr [label="thresholds.json\n(§7, IDSR 2021)", shape=note];
+  }
+  validate [label="validate\nvalidate.py"];
+  dq [label="dq_checks\ndq_checks.py"];
+  sig [label="signals\nsignals.py"];
+  facts [label="facts\nfacts.py"];
+  drafter [label="drafter\ndrafter.py\n(stub or Gemma 3 via Ollama)", fillcolor="#eef4ff"];
+  guard [label="guard\nguard.py"];
+  render [label="render\nrender.py"];
+  human [label="HUMAN SIGN-OFF\napp_signoff.py", shape=hexagon, fillcolor="#fff4e0"];
+  final [label="bulletin_final.md\n+ signoff.json", shape=note];
+
+  counts -> validate; status -> validate; org -> validate;
+  validate -> dq [label="clean tables (§1, §2)"];
+  validate -> facts [label="rejected_rows (§4)"];
+  org -> dq; thr -> dq [label="targets"];
+  dq -> sig [label="DQReport (§5)\n+ de-duplicated counts"];
+  thr -> sig [label="rules"];
+  dq -> facts [label="DQReport (§5)"];
+  sig -> facts [label="Signals (§8)"];
+  pop -> facts;
+  facts -> drafter [label="BulletinFacts (§9)\n+ Signals"];
+  drafter -> guard [label="narrative (§10)"];
+  facts -> guard [label="BulletinFacts"];
+  guard -> drafter [label="problems: retry once", style=dashed];
+  guard -> render [label="narrative + GuardResult"];
+  render -> human [label="bulletin_draft.md"];
+  human -> drafter [label="reject + comment", style=dashed];
+  human -> final [label="approve (§11)"];
+}
