@@ -114,12 +114,13 @@ IDSR/
 │   ├── facts.py            BulletinFacts
 │   ├── llm.py              call_llm(): Gemma 3 through Ollama
 │   ├── drafter.py          narrative from facts (LLM or stub)
-│   ├── guard.py            number and wording checks on the draft
+│   ├── guard.py            number and wording checks on the draft; retry and stub fallback
+│   ├── render.py           lays out the bulletin (Annex 8J layout)
+│   ├── signoff.py          record_signoff(): the human decision
 │   └── app_signoff.py      Streamlit human sign-off
 ├── config/thresholds.json
 ├── prompts/
-│   ├── drafter_system.md
-│   └── bulletin_template.md
+│   └── drafter_system.md    instructions for the LLM drafter
 ├── data/
 │   ├── weekly_counts.csv        synthetic
 │   ├── reporting_status.csv     synthetic
@@ -131,7 +132,8 @@ IDSR/
 ├── docs/
 │   ├── COMPONENTS.md       what each component does, its input and output
 │   ├── wire_diagram.pdf
-│   └── RISK_ASSESSMENT.md
+│   ├── wire_diagram.dot    source of the PDF (Graphviz)
+│   └── RISK_ASSESSMENT.md  risks and the control and test for each
 └── .github/workflows/tests.yml   runs pytest on every push
 ```
 
@@ -232,6 +234,7 @@ The full worked example runs through every section of `CONTRACTS.md`.
 - The thresholds are Uganda's national adaptation. Other countries' values may differ.
 - The trypanosomiasis baseline uses recent weeks, not the same weeks in earlier years, because the synthetic data covers one season.
 - The LLM can be wrong. The guard and the human sign-off exist because of this. The bulletin is a draft until a person approves it.
+- The live Gemma 3 drafter has not yet been run on the author's computer: Ollama requires macOS 14 or newer. All tests and CI use the stub drafter and a fake model; the live test runs with `python -m pytest -m live` where Ollama is available.
 
 ## Data sources
 
