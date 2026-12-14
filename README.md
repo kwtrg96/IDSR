@@ -26,33 +26,67 @@ Each week the pipeline:
 
 Every step except the drafter is deterministic and tested. If Ollama is not running, a stub drafter returns template text so the pipeline still runs end to end.
 
-## Wire diagram
+## How it works
+
+The diagram below follows [`INSTRUCTIONS.md`](INSTRUCTIONS.md). Components are left **untyped** because that file does not identify them as atomic protocols or disposable components. Approval takes place **after** the draft pipeline stops, through the separate Streamlit sign-off app.
 
 ```mermaid
-flowchart LR
-    A[weekly_counts.csv] --> V[validate]
-    B[reporting_status.csv] --> V
-    O[org_units.csv] --> V
-    O --> DQ
-    V -- "clean tables (§1, §2)" --> DQ[dq_checks]
-    V -- "rejected_rows (§4)" --> F
-    T[config/thresholds.json] -- targets --> DQ
-    T -- rules --> S
-    DQ -- "DQReport (§5) + de-duplicated counts" --> S[signals]
-    DQ -- "DQReport (§5)" --> F[facts]
-    S -- "Signals (§8)" --> F
-    P[district_population.csv] --> F
-    F -- "BulletinFacts (§9) + Signals" --> D["drafter (stub or Gemma 3 via Ollama)"]
-    D -- "narrative (§10)" --> G[guard]
-    F -- BulletinFacts --> G
-    G -. "problems: retry once" .-> D
-    G -- "narrative + GuardResult" --> RN[render]
-    RN -- bulletin_draft.md --> H{{human sign-off}}
-    H -- "approve (§11)" --> R[bulletin_final.md + signoff.json]
-    H -. "reject + comment" .-> D
+flowchart TB
+    user_in(["Bulletin operator"]):::person
+    weekly_counts[("weekly_counts.csv")]:::data
+    reporting_status[("reporting_status.csv")]:::data
+    org_units[("org_units.csv")]:::data
+    district_population[("district_population.csv")]:::data
+    thresholds[("thresholds.json")]:::data
+    validate_tables["<b>Validate tables</b><br/>Uses table contracts to clean weekly counts and reporting status; rejects invalid rows."]:::untyped
+    validation_check{"Glue rule<br/>table shape valid, or ValueError"}:::decision
+    validation_stops{{"Run stops"}}:::stop
+    dq_checks["<b>Dq checks</b><br/>Measures reporting quality and removes duplicate counts."]:::untyped
+    signals["<b>Signals</b><br/>Applies disease thresholds to identify district surveillance signals."]:::untyped
+    build_facts["<b>Build facts</b><br/>Combines quality results, signals, population and rejected rows into bulletin facts."]:::untyped
+    draft_checked["<b>Draft checked</b><br/>Drafts via stub or Gemma 3 through Ollama; guards, retries once and falls back to stub."]:::untyped
+    render_bulletin["<b>Render bulletin</b><br/>Formats validated facts and narrative as a draft bulletin."]:::untyped
+    draft_outputs[/"Draft output files:<br/>rejected_rows.csv, dq_report.json, signals.json,<br/>bulletin_facts.json, narrative.json,<br/>guard_result.json, bulletin_draft.md"/]:::data
+    draft_stops{{"Run stops"}}:::stop
+    reviewer(["Human reviewer"]):::person
+    reviewer_choice{"Reviewer decides<br/>approve or reject"}:::decision
+    signoff_approve["<b>Record signoff: approval</b><br/>Records the human approval and makes the bulletin final."]:::untyped
+    signoff_reject["<b>Record signoff: rejection</b><br/>Records rejection and reviewer comment; draft remains unapproved."]:::untyped
+    final_outputs[/"bulletin_final.md, signoff.json"/]:::data
+    rejected_record[/"signoff.json"/]:::data
+
+    user_in -- "epi year and week (int), drafter mode (str)" --> validate_tables
+    weekly_counts -- "weekly counts (DataFrame)" --> validate_tables
+    reporting_status -- "reporting status (DataFrame)" --> validate_tables
+    validate_tables -- "clean tables and rejected rows (tuple)" --> validation_check
+    validation_check -- "ValueError · invalid table shape" --> validation_stops
+    validation_check -- "valid · cleaned tables (DataFrames)" --> dq_checks
+    org_units -- "organization units (DataFrame)" --> dq_checks
+    thresholds -- "threshold configuration (dict)" --> dq_checks
+    dq_checks -- "DQReport and deduplicated counts (tuple)" --> signals
+    signals -- "signals (list[dict])" --> build_facts
+    district_population -- "district population (DataFrame)" --> build_facts
+    build_facts -- "bulletin facts (dict)" --> draft_checked
+    draft_checked -- "checked narrative and guard result (dict)" --> render_bulletin
+    render_bulletin -- "draft bulletin (str)" --> draft_stops
+    render_bulletin -. "then, write seven output files" .-> draft_outputs
+    draft_outputs -. "later, review draft in the sign-off app" .-> reviewer
+    reviewer -- "approval or rejection (choice)" --> reviewer_choice
+    reviewer_choice -- "approve · signed decision" --> signoff_approve
+    reviewer_choice -- "reject · reviewer comment (str)" --> signoff_reject
+    signoff_approve -- "approved bulletin and sign-off record (files)" --> final_outputs
+    signoff_reject -- "rejection record (file)" --> rejected_record
+
+    classDef atomic fill:#1F3A5F,stroke:#1F3A5F,color:#FFFFFF
+    classDef disposable fill:#DCE9F5,stroke:#5B9BD5,color:#1F3A5F
+    classDef untyped fill:#FFFFFF,stroke:#6B7280,color:#1F2937
+    classDef data fill:#F3F4F6,stroke:#6B7280,color:#1F2937
+    classDef person fill:#FFFFFF,stroke:#1F3A5F,color:#1F3A5F
+    classDef decision fill:#FFFFFF,stroke:#1F3A5F,color:#1F3A5F
+    classDef stop fill:#FDECEC,stroke:#B42318,color:#7A271A
 ```
 
-Nodes are components. Labels on the arrows are the data that crosses each edge. Every edge has a contract in [`CONTRACTS.md`](CONTRACTS.md). A PDF version is in `docs/wire_diagram.pdf`.
+The original PDF in `docs/wire_diagram.pdf` is a **legacy diagram** and has not been regenerated to reflect this proposed Mermaid revision. Individual component interfaces and data contracts are documented in [`CONTRACTS.md`](CONTRACTS.md).
 
 ## Inputs
 
