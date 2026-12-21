@@ -15,7 +15,7 @@ LLM inside the running pipeline is the optional Gemma 3 drafter.
 | 5 | Drafter | `src/drafter.py` | Stub (template) or LLM | facts, signals | narrative (4 paragraphs) | 10 | `test_drafter.py` |
 | 6 | LLM client | `src/llm.py` | LLM (Gemma 3 via Ollama, free, local) | chat messages | JSON text | 10 | `test_llm.py` (live test optional) |
 | 7 | Guard | `src/guard.py` | Deterministic check | narrative, facts, signals | GuardResult; retry and stub fallback | 10 | `test_guard.py` |
-| 8 | Render | `src/render.py` | Deterministic | facts, signals, narrative | `bulletin_draft.md` | 9 (layout: Annex 8J) | `test_pipeline.py` |
+| 8 | Render | `src/render.py` | Deterministic | facts, signals, narrative | `bulletin_draft.md` | 9 (layout: Annex 8J) | `test_render.py`, `test_pipeline.py` |
 | 9 | Human sign-off | `src/signoff.py`, `src/app_signoff.py` | Human decision node | draft bulletin, guard result | `signoff.json`, `bulletin_final.md` | 11 | `test_signoff.py` |
 | — | Glue | `run_pipeline.py` | Glue (generated from `INSTRUCTIONS.md`) | year, week, mode | `outputs/<year>W<week>/` | all | `test_pipeline.py`, `test_smoke.py` |
 | — | Contracts in code | `src/schemas.py` | Pandera models and dataclasses | — | — | 0–11 | `test_schemas.py` |

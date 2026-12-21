@@ -68,3 +68,17 @@ def test_clean_data_has_no_rejections():
     counts = read(HEADER + "NIY73zF93pM,Kasese,2026,40,cholera,3,0\n")
     _, _, rejected = validate_tables(counts, read(STATUS))
     assert rejected.empty
+
+
+def test_unknown_disease_rejected():  # only the four bulletin diseases are accepted
+    counts = read(HEADER + "NIY73zF93pM,Kasese,2026,40,cholera,1,0\n"
+                           "NIY73zF93pM,Kasese,2026,40,malaria,40,0\n")
+    clean, _, rejected = validate_tables(counts, read(STATUS))
+    assert list(clean.disease) == ["cholera"]
+    assert rejected.iloc[0].column == "disease"
+
+
+def test_extra_column_stops_run():  # no patient-level fields such as a name can enter
+    counts = read(HEADER + "NIY73zF93pM,Kasese,2026,40,cholera,1,0\n").assign(patient_name="A")
+    with pytest.raises(ValueError, match="table-level"):
+        validate_tables(counts, read(STATUS))
